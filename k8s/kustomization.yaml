@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - deployment.yaml
+  - service.yaml
+# Bump newTag in Git to roll out a new image (e.g. after changing the app text).
+images:
+  - name: ghcr.io/idan-asherov/task-flow
+    newTag: v1

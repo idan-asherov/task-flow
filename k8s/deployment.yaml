@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-flow
+  labels:
+    app: task-flow
+spec:
+  replicas: 1            # GitOps demo: change to 3 in Git and push
+  selector:
+    matchLabels:
+      app: task-flow
+  template:
+    metadata:
+      labels:
+        app: task-flow
+    spec:
+      containers:
+        - name: task-flow
+          image: ghcr.io/idan-asherov/task-flow:v1   # tag is overridden by kustomization.yaml
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: DATA_FILE
+              value: /data/tasks.json
+            - name: LOG_LEVEL
+              value: info
+          readinessProbe:
+            httpGet: {path: /api/health, port: http}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /api/health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 1000
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}   # per-pod storage: tasks are NOT shared between replicas

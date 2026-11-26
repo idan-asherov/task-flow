@@ -1,0 +1,11 @@
+.git
+**/node_modules
+**/*.log
+**/.env
+**/.DS_Store
+k8s
+argocd
+Dockerfile
+.dockerignore
+backend/src/data/*.tmp
+backend/src/data/*.corrupt-*

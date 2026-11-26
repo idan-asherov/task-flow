@@ -1,0 +1,16 @@
+# MetalLB pool on this cluster: 192.168.7.240-250. A free IP is assigned automatically.
+# free IP automatically (like fortune-web). Open http://<EXTERNAL-IP>/
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-flow
+  labels:
+    app: task-flow
+spec:
+  type: LoadBalancer
+  selector:
+    app: task-flow
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

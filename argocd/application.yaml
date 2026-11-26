@@ -1,0 +1,22 @@
+# Applied ONCE by hand (this is the only manual apply for the app).
+# After that, everything comes from Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: task-flow
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/idan-asherov/task-flow.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: task-flow
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
