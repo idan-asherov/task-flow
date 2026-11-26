@@ -5,7 +5,7 @@ metadata:
   labels:
     app: task-flow
 spec:
-  replicas: 1            # GitOps demo: change to 3 in Git and push
+  replicas: 3            # GitOps demo: change to 3 in Git and push
   selector:
     matchLabels:
       app: task-flow
