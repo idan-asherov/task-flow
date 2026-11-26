@@ -6,4 +6,4 @@ resources:
 # Bump newTag in Git to roll out a new image (e.g. after changing the app text).
 images:
   - name: ghcr.io/idan-asherov/task-flow
-    newTag: v1
+    newTag: v2
