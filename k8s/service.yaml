@@ -1,5 +1,5 @@
 # MetalLB pool on this cluster: 192.168.7.240-250. A free IP is assigned automatically.
-# free IP automatically (like fortune-web). Open http://<EXTERNAL-IP>/
+# Open http://<EXTERNAL-IP>/
 apiVersion: v1
 kind: Service
 metadata:
@@ -13,4 +13,4 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: http
+      targetPort: http   # the nginx container (8080)

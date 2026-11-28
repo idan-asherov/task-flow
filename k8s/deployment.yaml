@@ -5,7 +5,7 @@ metadata:
   labels:
     app: task-flow
 spec:
-  replicas: 3            # GitOps demo: change to 3 in Git and push
+  replicas: 3            # GitOps demo: change the number in Git and push
   selector:
     matchLabels:
       app: task-flow
@@ -15,11 +15,12 @@ spec:
         app: task-flow
     spec:
       containers:
-        - name: task-flow
-          image: ghcr.io/idan-asherov/task-flow:v1   # tag is overridden by kustomization.yaml
+        # Container 1: Node/Express API (port 3000, reachable only inside the Pod)
+        - name: backend
+          image: ghcr.io/idan-asherov/task-flow-backend:v3   # tag is overridden by kustomization.yaml
           imagePullPolicy: IfNotPresent
           ports:
-            - name: http
+            - name: api
               containerPort: 3000
           env:
             - name: PORT
@@ -29,11 +30,11 @@ spec:
             - name: LOG_LEVEL
               value: info
           readinessProbe:
-            httpGet: {path: /api/health, port: http}
+            httpGet: {path: /api/health, port: api}
             initialDelaySeconds: 3
             periodSeconds: 5
           livenessProbe:
-            httpGet: {path: /api/health, port: http}
+            httpGet: {path: /api/health, port: api}
             initialDelaySeconds: 10
             periodSeconds: 10
           resources:
@@ -47,6 +48,29 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+        # Container 2: nginx (port 8080) serves the page and proxies /api to the backend
+        - name: frontend
+          image: ghcr.io/idan-asherov/task-flow-frontend:v3  # tag is overridden by kustomization.yaml
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: {path: /api/health, port: http}   # goes through nginx to the backend
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            runAsUser: 101
+            capabilities: {drop: ["ALL"]}
       volumes:
         - name: data
           emptyDir: {}   # per-pod storage: tasks are NOT shared between replicas
