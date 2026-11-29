@@ -17,7 +17,7 @@ spec:
       containers:
         # Container 1: Node/Express API (port 3000, reachable only inside the Pod)
         - name: backend
-          image: ghcr.io/idan-asherov/task-flow-backend:v3   # tag is overridden by kustomization.yaml
+          image: ghcr.io/idan-asherov/task-flow-backend:v3   # change this tag to roll out a new version
           imagePullPolicy: IfNotPresent
           ports:
             - name: api
@@ -50,7 +50,7 @@ spec:
               mountPath: /data
         # Container 2: nginx (port 8080) serves the page and proxies /api to the backend
         - name: frontend
-          image: ghcr.io/idan-asherov/task-flow-frontend:v3  # tag is overridden by kustomization.yaml
+          image: ghcr.io/idan-asherov/task-flow-frontend:v3   # change this tag to roll out a new version
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
